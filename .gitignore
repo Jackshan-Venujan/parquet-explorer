@@ -1,0 +1,8 @@
+# Publish only the standalone application and its supporting files.
+# Other scripts, datasets, notebooks, environments, caches, and secrets stay local.
+/*
+!/.gitignore
+!/Universal_ASR_Viewer.py
+!/README.md
+!/requirements.txt
+!/LICENSE
