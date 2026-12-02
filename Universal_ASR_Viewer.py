@@ -7,6 +7,7 @@ from threading import RLock
 from collections import OrderedDict
 from hashlib import sha256
 from time import monotonic
+from html import escape
 
 
 class AudioGroupCache:
@@ -105,10 +106,59 @@ def open_remote(url, token):
         source.close()
         raise
 
-st.set_page_config(page_title='Universal ASR Viewer', layout='wide')
+st.set_page_config(page_title='ParquetPeek | Dataset Explorer', page_icon='▦', layout='wide')
 audio_coordinator = st.components.v2.component('asr_audio_coordinator', js=AUDIO_COORDINATOR_JS)
 audio_coordinator(key='asr_audio_coordinator', height=0)
-st.title('Universal ASR Dataset Viewer')
+st.html("""
+<style>
+    .stMainBlockContainer { padding-top: 2.75rem; }
+    .pp-hero {
+        position: relative; overflow: hidden; padding: 1.75rem 2rem;
+        border: 1px solid rgba(128, 145, 160, .23); border-radius: 18px;
+        background: linear-gradient(115deg, rgba(45, 183, 155, .10), rgba(81, 128, 224, .04) 70%);
+        margin-bottom: .5rem;
+    }
+    .pp-brand { display: flex; align-items: center; gap: 1rem; }
+    .pp-mark {
+        display: grid; grid-template-columns: repeat(2, 9px); gap: 4px;
+        padding: 13px; border-radius: 13px; flex-shrink: 0;
+        background: rgba(45, 183, 155, .13); border: 1px solid rgba(45, 183, 155, .25);
+    }
+    .pp-mark span { width: 9px; height: 9px; border-radius: 2px; background: #26a88c; }
+    .pp-mark span:last-child { opacity: .4; }
+    .pp-eyebrow { font-size: .68rem; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; opacity: .6; }
+    .pp-hero h1 {
+        margin: .15rem 0 0; padding: 0; font-size: clamp(2rem, 4vw, 2.75rem);
+        line-height: 1.15; font-weight: 750; letter-spacing: -.045em; color: inherit;
+    }
+    .pp-hero p { margin: 1rem 0 1.15rem; font-size: 1rem; line-height: 1.6; opacity: .75; }
+    .pp-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .pp-tags span {
+        font-size: .72rem; font-weight: 500; padding: .3rem .65rem;
+        border-radius: 6px; border: 1px solid rgba(128, 145, 160, .23);
+    }
+    .pp-file {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .65rem;
+        padding: .65rem 0 .9rem; font-size: .8rem;
+    }
+    .pp-source { font-weight: 650; white-space: nowrap; }
+    .pp-filename { opacity: .65; overflow-wrap: anywhere; min-width: 0; }
+    @media (max-width: 640px) {
+        .pp-hero { padding: 1.25rem; }
+        .stMainBlockContainer { padding-top: 1.75rem; }
+    }
+</style>
+<header class="pp-hero">
+    <div class="pp-brand">
+        <div class="pp-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div><div class="pp-eyebrow">The dataset explorer</div><h1>ParquetPeek</h1></div>
+    </div>
+    <p>A closer look at your data. Explore tables, read transcripts, and listen to recordings.</p>
+    <div class="pp-tags" aria-label="Supported sources and features">
+        <span>Hugging Face</span><span>Local Parquet</span><span>Audio preview</span>
+    </div>
+</header>
+""")
 mode = st.sidebar.radio('Dataset source', ['Local files', 'Hugging Face link'])
 folder = Path(__file__).parent / 'data'
 remote = mode == 'Hugging Face link'
@@ -198,8 +248,10 @@ metadata = st.sidebar.multiselect('Visible metadata columns', remaining, default
                                   help='Add or remove columns in the table. Audio and transcription are selected above.')
 size = st.sidebar.selectbox('Rows per page', [5,10,20,50], index=1)
 total = pf.metadata.num_rows
-st.caption(('Hugging Face | Remote Parquet' if remote else 'Local Parquet') +
-           f' | {selected[0] if remote else uploaded.name if isinstance(path, str) else path.name}')
+file_label = selected[0] if remote else uploaded.name if isinstance(path, str) else path.name
+source_label = 'Hugging Face / Remote Parquet' if remote else 'Local Parquet'
+st.html(f'<div class="pp-file"><span class="pp-source">{source_label}</span>'
+        f'<span class="pp-filename">{escape(file_label)}</span></div>')
 summary = st.columns(4)
 summary[0].metric('Total rows (selected file)', f'{total:,}')
 summary[1].metric('Columns', len(names))
