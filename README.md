@@ -150,6 +150,17 @@ hf auth login
 
 For gated datasets, first accept the dataset's terms and obtain access on
 Hugging Face. A browser sign-in alone does not authenticate the Python app.
+
+**Accessing gated repositories in the deployed app:**
+
+1. Confirm your Hugging Face account has approved access to the dataset.
+2. Create a **read-access token** at [Hugging Face token settings](https://huggingface.co/settings/tokens).
+   If using a fine-grained token, grant access to the gated dataset.
+3. In the deployed app, paste your token into **Hugging Face token (optional)**.
+4. Paste the dataset link again to load the file with your credentials.
+
+Each visitor should use their own approved account's token. The deployed server
+does not inherit your browser sign-in or a login saved on your local computer.
 Keep tokens out of source files and Git commits.
 
 ## Dataset compatibility
