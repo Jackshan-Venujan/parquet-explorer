@@ -7,6 +7,25 @@ and choose the metadata columns you need from local files or Hugging Face links.
 Remote browsing uses HTTP byte-range requests rather than saving the full
 Parquet file to disk. Text and metadata load first; embedded audio is optional.
 
+## Why this exists
+
+This project started when I encountered Hugging Face's file-preview limitation
+while trying to inspect Parquet files larger than 300 MB. I wanted to review
+transcripts, listen to recordings, and inspect metadata without downloading
+each large file in full just to see its contents.
+
+Universal ASR Dataset Viewer provides a separate interface for that workflow:
+paste a Hugging Face link, choose the columns you need, and browse the selected
+file page by page. It reads remote Parquet metadata and the required column
+chunks through HTTP byte-range requests, with optional audio loading and a
+session-local audio cache. The same interface also supports local files and
+general tabular datasets.
+
+This motivation refers to the file-preview limit I encountered, rather than a
+limit on what Hugging Face can store or what its separate Dataset Viewer can
+display. Large audio row groups can still require substantial transfers when
+audio is enabled.
+
 ## Features
 
 - **Two data sources:** upload local Parquet files, browse a local folder, or
