@@ -1,5 +1,11 @@
 # Universal ASR Dataset Viewer
 
+[![Launch ParquetPeek](https://img.shields.io/badge/Launch%20App-ParquetPeek-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://parquetpeek.streamlit.app/)
+
+> **Try it online: [parquetpeek.streamlit.app](https://parquetpeek.streamlit.app/)**  
+> Open the viewer in your browser, upload a Parquet file or paste a Hugging Face
+> link, and start exploring. No local installation required.
+
 A Streamlit application for exploring automatic speech recognition (ASR)
 datasets stored in Apache Parquet. Inspect transcripts, listen to recordings,
 and choose the metadata columns you need from local files or Hugging Face links.
